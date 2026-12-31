@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Our Little Business World</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial;
+  background:#eaf5ff;
+  color:#26354a;
+}
+header {
+  background:#6654c8;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:15px;
+  background:#fff;
+}
+button {
+  background:#6654c8;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+}
+button:hover {background:#44359d}
+#money {
+  text-align:center;
+  font-size:22px;
+  padding:15px;
+  background:#fff2c9;
+}
+.page {
+  display:none;
+  padding:20px;
+}
+.active {display:block}
+.items {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+}
+.item {
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 3px 8px #0002;
+}
+.emoji {font-size:45px}
+#cart {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏙️ OUR LITTLE BUSINESS WORLD</h1>
+<p>Hotel • Supermarket • Restaurant</p>
+</header>
+
+<div id="money">💰 Money: ₹10000</div>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('hotel')">🏨 Hotel</button>
+<button onclick="show('restaurant')">🍕 Restaurant</button>
+<button onclick="show('market')">🛒 Supermarket</button>
+<button onclick="show('cart')">🧾 Billing</button>
+</nav>
+
+<section id="home" class="page active">
+<h2>Welcome to your business town!</h2>
+<h3>Choose where you want to work.</h3>
+<div class="items">
+<div class="item">
+<div class="emoji">🏨</div>
+<h3>Grand Hotel</h3>
+<button onclick="show('hotel')">Enter Hotel</button>
+</div>
+<div class="item">
+<div class="emoji">🍽️</div>
+<h3>Restaurant</h3>
+<button onclick="show('restaurant')">Enter Restaurant</button>
+</div>
+<div class="item">
+<div class="emoji">🛒</div>
+<h3>Supermarket</h3>
+<button onclick="show('market')">Enter Market</button>
+</div>
+</div>
+</section>
+
+<section id="hotel" class="page">
+<h2>🏨 Grand Hotel</h2>
+<p>Welcome! Choose a room for your guest.</p>
+<div class="items">
+<div class="item">
+<div class="emoji">🛏️</div>
+<h3>Standard Room</h3>
+<p>₹500</p>
+<button onclick="earn(500)">Book Room</button>
+</div>
+<div class="item">
+<div class="emoji">🛌</div>
+<h3>Deluxe Room</h3>
+<p>₹1000</p>
+<button onclick="earn(1000)">Book Room</button>
+</div>
+<div class="item">
+<div class="emoji">👑</div>
+<h3>Royal Suite</h3>
+<p>₹2000</p>
+<button onclick="earn(2000)">Book Room</button>
+</div>
+</div>
+</section>
+
+<section id="restaurant" class="page">
+<h2>🍕 Hotel Restaurant Menu</h2>
+<div class="items" id="food"></div>
+</section>
+
+<section id="market" class="page">
+<h2>🛒 Supermarket</h2>
+<p>Choose products to put in your basket.</p>
+<div class="items" id="products"></div>
+</section>
+
+<section id="cart" class="page">
+<h2>🧾 Billing Counter</h2>
+<div id="basket"></div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="checkout()">Pay Bill</button>
+<button onclick="clearCart()">Clear Basket</button>
+</section>
+
+<script>
+let money = 10000;
+let basket = [];
+let total = 0;
+
+function show(id) {
+ document.querySelectorAll('.page').forEach(p =>
+ p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function updateMoney() {
+ document.getElementById('money').innerText =
+ '💰 Money: ₹' + money;
+}
+
+function earn(amount) {
+ money += amount;
+ updateMoney();
+ alert('Booking successful! You earned ₹'+amount);
+}
+
+const foods = [
+['🍕','Pizza',250],
+['🍔','Burger',120],
+['🍜','Noodles',100],
+['🍚','Veg Meals',150],
+['🥪','Sandwich',80],
+['🍦','Ice Cream',60],
+['🥤','Juice',50],
+['🍰','Cake',100],
+['☕','Coffee',40],
+['🍟','French Fries',90]
+];
+
+const goods = [
+['🍎','Apple',40],
+['🍌','Banana',30],
+['🥛','Milk',35],
+['🍞','Bread',40],
+['🍫','Chocolate',50],
+['🍪','Biscuits',30],
+['🥚','Eggs',60],
+['🧃','Juice Box',25],
+['🍚','Rice Bag',250],
+['🧼','Soap',35],
+['🪥','Toothbrush',40],
+['🧴','Shampoo',120],
+['🧸','Teddy Bear',300],
+['👕','T-Shirt',250],
+['🧹','Broom',100],
+['🧻','Tissue',50]
+];
+
+function makeItems(list, id) {
+ document.getElementById(id).innerHTML = list.map(x => `
+ <div class="item">
+ <div class="emoji">${x[0]}</div>
+ <h3>${x[1]}</h3>
+ <p>₹${x[2]}</p>
+ <button onclick="add('${x[1]}',${x[2]})">
+ Add to basket
+ </button>
+ </div>
+ `).join('');
+}
+
+function add(name,price) {
+ basket.push({name,price});
+ total += price;
+ updateCart();
+ alert(name+' added to basket!');
+}
+
+function updateCart() {
+ document.getElementById('basket').innerHTML =
+ basket.map(x => `<p>${x.name} - ₹${x.price}</p>`).join('');
+ document.getElementById('total').innerText =
+ 'Total: ₹'+total;
+}
+
+function checkout() {
+ if(total === 0) {
+ alert('Your basket is empty!');
+ return;
+ }
+ if(money < total) {
+ alert('Not enough money!');
+ return;
+ }
+ money -= total;
+ basket = [];
+ total = 0;
+ updateMoney();
+ updateCart();
+ alert('Payment successful! Thank you for shopping!');
+}
+
+function clearCart() {
+ basket = [];
+ total = 0;
+ updateCart();
+}
+
+makeItems(foods,'food');
+makeItems(goods,'products');
+updateMoney();
+updateCart();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Our Little Business World</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial;
+  background:#eaf5ff;
+  color:#26354a;
+}
+header {
+  background:#6654c8;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:15px;
+  background:#fff;
+}
+button {
+  background:#6654c8;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+}
+button:hover {background:#44359d}
+#money {
+  text-align:center;
+  font-size:22px;
+  padding:15px;
+  background:#fff2c9;
+}
+.page {
+  display:none;
+  padding:20px;
+}
+.active {display:block}
+.items {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+}
+.item {
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 3px 8px #0002;
+}
+.emoji {font-size:45px}
+#cart {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏙️ OUR LITTLE BUSINESS WORLD</h1>
+<p>Hotel • Supermarket • Restaurant</p>
+</header>
+
+<div id="money">💰 Money: ₹10000</div>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('hotel')">🏨 Hotel</button>
+<button onclick="show('restaurant')">🍕 Restaurant</button>
+<button onclick="show('market')">🛒 Supermarket</button>
+<button onclick="show('cart')">🧾 Billing</button>
+</nav>
+
+<section id="home" class="page active">
+<h2>Welcome to your business town!</h2>
+<h3>Choose where you want to work.</h3>
+<div class="items">
+<div class="item">
+<div class="emoji">🏨</div>
+<h3>Grand Hotel</h3>
+<button onclick="show('hotel')">Enter Hotel</button>
+</div>
+<div class="item">
+<div class="emoji">🍽️</div>
+<h3>Restaurant</h3>
+<button onclick="show('restaurant')">Enter Restaurant</button>
+</div>
+<div class="item">
+<div class="emoji">🛒</div>
+<h3>Supermarket</h3>
+<button onclick="show('market')">Enter Market</button>
+</div>
+</div>
+</section>
+
+<section id="hotel" class="page">
+<h2>🏨 Grand Hotel</h2>
+<p>Welcome! Choose a room for your guest.</p>
+<div class="items">
+<div class="item">
+<div class="emoji">🛏️</div>
+<h3>Standard Room</h3>
+<p>₹500</p>
+<button onclick="earn(500)">Book Room</button>
+</div>
+<div class="item">
+<div class="emoji">🛌</div>
+<h3>Deluxe Room</h3>
+<p>₹1000</p>
+<button onclick="earn(1000)">Book Room</button>
+</div>
+<div class="item">
+<div class="emoji">👑</div>
+<h3>Royal Suite</h3>
+<p>₹2000</p>
+<button onclick="earn(2000)">Book Room</button>
+</div>
+</div>
+</section>
+
+<section id="restaurant" class="page">
+<h2>🍕 Hotel Restaurant Menu</h2>
+<div class="items" id="food"></div>
+</section>
+
+<section id="market" class="page">
+<h2>🛒 Supermarket</h2>
+<p>Choose products to put in your basket.</p>
+<div class="items" id="products"></div>
+</section>
+
+<section id="cart" class="page">
+<h2>🧾 Billing Counter</h2>
+<div id="basket"></div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="checkout()">Pay Bill</button>
+<button onclick="clearCart()">Clear Basket</button>
+</section>
+
+<script>
+let money = 10000;
+let basket = [];
+let total = 0;
+
+function show(id) {
+ document.querySelectorAll('.page').forEach(p =>
+ p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function updateMoney() {
+ document.getElementById('money').innerText =
+ '💰 Money: ₹' + money;
+}
+
+function earn(amount) {
+ money += amount;
+ updateMoney();
+ alert('Booking successful! You earned ₹'+amount);
+}
+
+const foods = [
+['🍕','Pizza',250],
+['🍔','Burger',120],
+['🍜','Noodles',100],
+['🍚','Veg Meals',150],
+['🥪','Sandwich',80],
+['🍦','Ice Cream',60],
+['🥤','Juice',50],
+['🍰','Cake',100],
+['☕','Coffee',40],
+['🍟','French Fries',90]
+];
+
+const goods = [
+['🍎','Apple',40],
+['🍌','Banana',30],
+['🥛','Milk',35],
+['🍞','Bread',40],
+['🍫','Chocolate',50],
+['🍪','Biscuits',30],
+['🥚','Eggs',60],
+['🧃','Juice Box',25],
+['🍚','Rice Bag',250],
+['🧼','Soap',35],
+['🪥','Toothbrush',40],
+['🧴','Shampoo',120],
+['🧸','Teddy Bear',300],
+['👕','T-Shirt',250],
+['🧹','Broom',100],
+['🧻','Tissue',50]
+];
+
+function makeItems(list, id) {
+ document.getElementById(id).innerHTML = list.map(x => `
+ <div class="item">
+ <div class="emoji">${x[0]}</div>
+ <h3>${x[1]}</h3>
+ <p>₹${x[2]}</p>
+ <button onclick="add('${x[1]}',${x[2]})">
+ Add to basket
+ </button>
+ </div>
+ `).join('');
+}
+
+function add(name,price) {
+ basket.push({name,price});
+ total += price;
+ updateCart();
+ alert(name+' added to basket!');
+}
+
+function updateCart() {
+ document.getElementById('basket').innerHTML =
+ basket.map(x => `<p>${x.name} - ₹${x.price}</p>`).join('');
+ document.getElementById('total').innerText =
+ 'Total: ₹'+total;
+}
+
+function checkout() {
+ if(total === 0) {
+ alert('Your basket is empty!');
+ return;
+ }
+ if(money < total) {
+ alert('Not enough money!');
+ return;
+ }
+ money -= total;
+ basket = [];
+ total = 0;
+ updateMoney();
+ updateCart();
+ alert('Payment successful! Thank you for shopping!');
+}
+
+function clearCart() {
+ basket = [];
+ total = 0;
+ updateCart();
+}
+
+makeItems(foods,'food');
+makeItems(goods,'products');
+updateMoney();
+updateCart();
+</script>
+</body>
+</html>
